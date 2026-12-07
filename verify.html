@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify a lab certificate · Cyber Warrior Program</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e3a8a'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23f5f7ff' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="Check that a Cyber Warrior Program lab certificate is genuine: type its code and the name on it. The check runs in your browser; the list holds no names.">
+<style>
+  /* The verify page (the hands-on proof pilot, step 5, 7 December 2026): the hub's royal blue, with the form and its answer on the hub's
+     silver-white card. AAA on painted pixels: the hub's light lettering on its deepest blue 15.2:1 and on its lightest 12.4:1; navy on the
+     card 14.8:1; the answer's green 8.4:1 and red 9.1:1 on the card. Easier reading is the program's shared choice (cwp-easier-reading). */
+  :root {
+    --royal-blue-deep: #0f1f4d;
+    --royal-blue: #1e3a8a;
+    --royal-blue-light: #1b3068;
+    --text-light: #f5f7ff;
+    --navy: #0f1f4d;
+    --muted: #34405e;
+    --rule: #8e98ad;
+    --ok: #0b5a2a;
+    --ok-bg: #e6f2ea;
+    --bad: #8a1414;
+    --bad-bg: #f8e9e9;
+    --purple: #3e1a6e;
+    --yellow: #eab308;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, var(--royal-blue-deep) 0%, var(--royal-blue) 55%, var(--royal-blue-light) 100%);
+    color: var(--text-light); line-height: 1.55; font-size: 17px;
+  }
+  body.dys { font-family: Verdana, Tahoma, "Atkinson Hyperlegible", Arial, sans-serif; letter-spacing: 0.04em; word-spacing: 0.12em; line-height: 1.8; }
+  body.dys input { letter-spacing: 0.04em; }
+  a { color: var(--text-light); }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; max-width: 52rem; margin: 0 auto; padding: 16px 16px 0; }
+  .top a { font-weight: 700; }
+  .top button {
+    font: inherit; font-size: 16px; font-weight: 700; min-height: 44px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,0.12); color: var(--text-light); border: 2px solid rgba(245,247,255,0.7);
+  }
+  header { max-width: 52rem; margin: 0 auto; padding: 24px 16px 8px; }
+  .badge { display: inline-block; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; border: 1px solid rgba(245,247,255,0.55); border-radius: 999px; padding: 4px 12px; margin: 0 0 12px; }
+  h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); line-height: 1.12; text-wrap: balance; }
+  .lede { margin: 10px 0 0; max-width: 60ch; font-size: 18px; }
+  main { max-width: 52rem; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 20px; }
+  .card { background: var(--text-light); color: var(--navy); border-radius: 14px; padding: clamp(18px, 3.5vw, 32px); box-shadow: 0 0 0 4px rgba(255,255,255,0.08), 0 6px 22px rgba(0,0,0,0.35); }
+  .card h2 { margin: 0 0 10px; font-size: 24px; line-height: 1.2; }
+  .card p { margin: 8px 0; max-width: 64ch; }
+  .card a { color: var(--royal-blue); }
+  form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 7px; }
+  .field label { font-weight: 700; }
+  .field .hint { font-size: 15px; color: var(--muted); margin: 0; }
+  .field input {
+    font: inherit; font-size: 18px; padding: 10px 12px; min-height: 48px; width: 100%;
+    border: 2px solid var(--navy); border-radius: 8px; background: #fff; color: var(--navy);
+  }
+  #code { font-family: "Courier New", Courier, monospace; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .go { justify-self: start; font: inherit; font-size: 18px; font-weight: 700; min-height: 48px; padding: 10px 22px; border-radius: 999px; cursor: pointer; background: var(--royal-blue); color: var(--text-light); border: 2px solid var(--royal-blue); }
+  .go:hover { background: var(--royal-blue-deep); border-color: var(--royal-blue-deep); }
+  #answer:empty { display: none; }
+  .ans { border: 3px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .ans h3 { margin: 0 0 6px; font-size: 21px; display: flex; gap: 10px; align-items: baseline; }
+  .ans h3 .mark { font-size: 24px; line-height: 1; }
+  .ans.ok { border-color: var(--ok); background: var(--ok-bg); box-shadow: inset 6px 0 0 var(--ok); }
+  .ans.ok h3 { color: var(--ok); }
+  .ans.bad { border-color: var(--bad); background: var(--bad-bg); box-shadow: inset 6px 0 0 var(--bad); }
+  .ans.bad h3 { color: var(--bad); }
+  .ans.wait { border-style: dashed; }
+  .ans dl { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: 6px 14px; margin: 10px 0 0; }
+  .ans dt { font-weight: 700; }
+  .ans dd { margin: 0; overflow-wrap: anywhere; }
+  .ans .mono { font-family: "Courier New", Courier, monospace; font-weight: 700; }
+  .tiers { display: grid; gap: 12px; margin: 6px 0 0; padding: 0; list-style: none; }
+  .tiers li { border-left: 5px solid var(--purple); padding: 4px 0 4px 12px; }
+  .tiers b { display: block; color: var(--purple); }
+  footer { max-width: 52rem; margin: 0 auto; padding: 8px 16px 32px; font-size: 15px; }
+  footer p { margin: 6px 0; }
+  @media (max-width: 600px) { .ans dl { grid-template-columns: minmax(0, 1fr); } .ans dd { margin-bottom: 6px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="./">Back to the Command Center</a>
+  <button id="dys" type="button" aria-pressed="false">Easier reading: off</button>
+</div>
+<header>
+  <p class="badge">Cyber Warrior Program</p>
+  <h1>Verify a lab certificate</h1>
+  <p class="lede">For employers, schools and anyone a certificate is shown to: check it's genuine. Type the certificate code and the name exactly as they appear on the certificate.</p>
+</header>
+<main>
+  <section class="card" aria-labelledby="checkh">
+    <h2 id="checkh">Check a certificate</h2>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="code">Certificate code</label>
+        <p class="hint" id="codeHint">It reads CWP-E4-L, the level, then eight letters and numbers, as in CWP-E4-L1-7QK3-M9TD. Dashes, spaces and capitals don't matter.</p>
+        <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="codeHint">
+      </div>
+      <div class="field">
+        <label for="name">Name on the certificate</label>
+        <p class="hint" id="nameHint">As it's written on the certificate. Capitals and extra spaces don't matter; spelling does.</p>
+        <input id="name" name="name" type="text" autocomplete="off" spellcheck="false" maxlength="80" aria-describedby="nameHint">
+      </div>
+      <button class="go" type="submit">Check the certificate</button>
+    </form>
+    <div id="answer" role="status" aria-live="polite"></div>
+  </section>
+  <section class="card" aria-labelledby="tierh">
+    <h2 id="tierh">What a certificate says</h2>
+    <p>Each certificate is for one level of a simulated lab, finished at the command line. It carries one of two tiers:</p>
+    <ul class="tiers">
+      <li><b>Completed (guided practice)</b>Every ticket and work order on the level finished in the lab, with the lab's coaching available, and the code issued by the instructor.</li>
+      <li><b>Instructor verified (no-hints capstone)</b>All of that, and an unseen ticket or work order worked with no hints, live on a video call with the instructor watching the student's screen.</li>
+    </ul>
+    <p>It's simulated lab training, not work experience, and not a CompTIA certification.</p>
+  </section>
+  <section class="card" aria-labelledby="privh">
+    <h2 id="privh">How the check works</h2>
+    <p>The program's verify list holds no names. Each line is a scrambled fingerprint (SHA-256) of a certificate's code with the student's name, its lab, its level, its tier and the date it was signed. Your browser makes the same fingerprint from what you type and looks for it in the list, so nothing you type is sent anywhere.</p>
+    <p>A certificate whose code reads "Not issued yet" was never issued, and isn't on the list.</p>
+  </section>
+</main>
+<footer>
+  <p><strong>Cyber Warrior Program</strong> — built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA®. All trademarks belong to their respective owners.</p>
+</footer>
+<script>
+(function () {
+  "use strict";
+  /* The same rules as the labs' own certificates (The E4 Mafia Network, js/proof/cert.js): a name and a code are written down the same way
+     there and here, then fingerprinted together. verify/verify-page.mjs holds the two to the same fingerprints. */
+  var ALPHA = "ABCDEFGHJKMNPQRSTVWXYZ23456789";   /* no I, L, O, U, 0 or 1 */
+  var LABS = { E4: { name: "The E4 Mafia Network", what: "a simulated network lab (CompTIA Network+ objectives)", levels: { 1: "Home", 2: "Small office", 3: "Small business", 4: "Campus", 5: "Enterprise" } } };
+  var TIERS = { C: "Completed (guided practice)", V: "Instructor verified (no-hints capstone)" };
+  var SIGNER = "Instructor 1, Cyber Warrior Program";
+  var LIST = "verify-list.json";
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function normName(s) { return String(s == null ? "" : s).normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase(); }
+  function normCode(s) { return String(s == null ? "" : s).toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function parseCode(code) {
+    var m = /^CWPE4L([1-5])([A-Z0-9]{8})$/.exec(normCode(code));
+    if (!m) return null;
+    for (var i = 0; i < 8; i++) if (ALPHA.indexOf(m[2][i]) < 0) return null;
+    return { lab: "E4", level: +m[1], pretty: "CWP-E4-L" + m[1] + "-" + m[2].slice(0, 4) + "-" + m[2].slice(4) };
+  }
+  function fingerprintText(code, name) { return "cwp-verify-v1|" + normCode(code) + "|" + normName(name); }
+  function fingerprint(code, name) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(fingerprintText(code, name))).then(function (d) {
+      return Array.prototype.map.call(new Uint8Array(d), function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+    });
+  }
+  function day(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? (+m[3]) + " " + MONTHS[+m[2] - 1] + " " + m[1] : "a date not recorded"; }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  var listP = null;
+  function list() {
+    if (!listP) listP = fetch(LIST, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (j) { var a = Array.isArray(j) ? j : (j && Array.isArray(j.entries) ? j.entries : null); if (!a) throw new Error("shape"); return a; })
+      .catch(function (e) { listP = null; throw e; });
+    return listP;
+  }
+  var answer = document.getElementById("answer");
+  function say(kind, mark, title, lines, rows) {
+    answer.textContent = "";
+    var box = el("div", "ans " + kind), h = el("h3");
+    if (mark) h.appendChild(el("span", "mark", mark));
+    h.appendChild(el("span", null, title)); box.appendChild(h);
+    (lines || []).forEach(function (t) { box.appendChild(el("p", null, t)); });
+    if (rows) { var dl = el("dl"); rows.forEach(function (r) { dl.appendChild(el("dt", null, r[0])); var dd = el("dd", r[2] || null, r[1]); dl.appendChild(dd); }); box.appendChild(dl); }
+    answer.appendChild(box);
+  }
+  var busy = 0;
+  function check() {
+    var code = document.getElementById("code").value, name = document.getElementById("name").value, p = parseCode(code), mine = ++busy;
+    if (!normCode(code)) return say("bad", "✗", "No code typed", ["Type the certificate code, as it's printed on the certificate."]);
+    if (!p) return say("bad", "✗", "That isn't a certificate code", ["Codes read CWP-E4-L, the level (1 to 5), then eight letters and numbers, as in CWP-E4-L1-7QK3-M9TD. They never use the letters I, L, O or U or the figures 0 or 1 in the last eight, so nothing reads as something else."]);
+    if (!normName(name)) return say("bad", "✗", "No name typed", ["Type the name as it's written on the certificate: the code alone finds nothing."]);
+    say("wait", null, "Checking…", ["Reading the verify list."]);
+    Promise.all([list(), fingerprint(code, name)]).then(function (r) {
+      if (mine !== busy) return;
+      var e = r[0].filter(function (x) { return x && x.f === r[1]; })[0];
+      if (!e || e.lab !== p.lab || +e.level !== p.level) return say("bad", "✗", "Not on the verify list", [
+        "No certificate with this code and this name has been issued.",
+        "Check both for typing mistakes: the name has to be spelled as on the certificate. If they're right, the certificate isn't genuine, or was never issued."]);
+      var L = LABS[e.lab];
+      say("ok", "✓", "Genuine: on the verify list", ["Issued by the Cyber Warrior Program for " + document.getElementById("name").value.trim().replace(/\s+/g, " ") + "."], [
+        ["Code", p.pretty, "mono"],
+        ["Lab", L.name + ", " + L.what],
+        ["Level", "Level " + e.level + ": " + L.levels[e.level]],
+        ["Tier", TIERS[e.tier === "V" ? "V" : "C"]],
+        ["Signed", day(e.date) + ", by " + SIGNER]]);
+    }, function () { if (mine === busy) say("bad", "✗", "The verify list couldn't be read just now", ["Nothing was checked. Try again in a minute."]); });
+  }
+  document.getElementById("form").addEventListener("submit", function (ev) { ev.preventDefault(); check(); });
+
+  /* easier reading: the program's shared choice, kept on this computer */
+  var KEY = "cwp-easier-reading", btn = document.getElementById("dys");
+  function setDys(on, keep) {
+    document.body.classList.toggle("dys", on); btn.setAttribute("aria-pressed", String(on)); btn.textContent = "Easier reading: " + (on ? "on" : "off");
+    if (keep) { try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) { } }
+  }
+  var st = null; try { st = localStorage.getItem(KEY); } catch (e) { }
+  setDys(st === "1" || st === "true" || st === "on", false);
+  btn.addEventListener("click", function () { setDys(!document.body.classList.contains("dys"), true); });
+
+  /* a link from a certificate can carry its code: verify.html#code=CWP-E4-L1-7QK3-M9TD */
+  function fromLink() { var h = /[#&]code=([^&]+)/.exec(location.hash || ""); if (h) { try { document.getElementById("code").value = decodeURIComponent(h[1]); } catch (e) { } } }
+  fromLink(); window.addEventListener("hashchange", fromLink);
+  window.__verify = { check: check, fingerprint: fingerprint, parseCode: parseCode, normName: normName, resetList: function () { listP = null; } };   /* for the checks */
+})();
+</script>
+</body>
+</html>

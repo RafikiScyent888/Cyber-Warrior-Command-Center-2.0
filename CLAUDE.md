@@ -125,6 +125,24 @@ Design spec (owner-specified, do not change without asking):
   "For educational purposes only. Not affiliated with, endorsed by, or
   sponsored by CompTIA®."
 
+## The verify page (`verify.html`, `verify-list.json`): the hands-on proof pilot, 7 December 2026, not live
+
+Built on the branch `save/proof-pilot`; it goes to `main` with the labs' pilot, after The E4 Mafia Network's last ticket (the owner, 7
+December 2026: "Yes, pilot on E4 with Instructor 1 alone"; plan: https://claude.ai/artifact/SpwGhuG7e4gNufyTvhJhRk). Not linked from
+`index.html`: a certificate prints the address, and its LinkedIn link opens it with the code filled in (`verify.html#code=...`).
+- An employer types a certificate's code and the name on it. The page fingerprints the two together (SHA-256 of
+  `"cwp-verify-v1|" + code + "|" + name`, both normalised: case, dashes, spaces and accented forms don't matter) and looks for it in
+  `verify-list.json`. Found: genuine, the lab, the level's name, the tier, the day signed, by Instructor 1. Not found: says so, and why it
+  might be.
+- **The list holds no names.** Each line is `{f, lab, level, tier, date}` alone; the check fails on a line with anything else. A line is added
+  when Instructor 1 issues a code (the labs' Instructor window shows the line to add). Nothing typed on the page is sent anywhere.
+- The rules are a copy of The E4 Mafia Network's `js/proof/cert.js`; both are held to the same fingerprint vectors (its
+  `tests/proof.test.js`, and `VECTORS` in `verify/verify-page.mjs`). Change one and both checks fail until the other matches.
+- Easier reading uses the program's shared key, `cwp-easier-reading` ("1" on), so a choice made on a test bank holds here.
+- `node verify/verify-page.mjs` drives it (fingerprints, genuine and Completed lines, misspelt names, a changed level, a list line whose level
+  doesn't match its code, bad codes, no name, an unreachable list, privacy, easier reading, the `#code=` link, AAA on painted pixels on a desk
+  and a phone with easier reading off and on and every answer shown, no sideways scroll); `--plant` runs 13 plants.
+
 ## The 15 original source repos (all under github.com/RafikiScyent888)
 
 | Repo | Covers | Format | Item count |
