@@ -24,7 +24,7 @@
    9. PHONE        nothing scrolls sideways at 360px
 
    Run:        node verify/verify-page.mjs
-   Calibrate:  node verify/verify-page.mjs --plant   (every plant must be caught)
+   Calibrate:  node verify/verify-page.mjs --plant   (every plant must be caught; --only=a,b runs those)
    Needs Playwright and Chromium (PW / CHROME env vars).
    ===================================================================== */
 import { readFileSync, writeFileSync, mkdtempSync, cpSync } from "fs";
@@ -221,7 +221,8 @@ const PLANTS = {
 
 if (process.argv.includes("--plant")) {
   let all = true, port = 8981;
-  for (const [name, p] of Object.entries(PLANTS)) {
+  const only = (process.argv.find(a => a.startsWith("--only=")) || "").slice(7).split(",").filter(Boolean);   /* --only=a,b: just those plants */
+  for (const [name, p] of Object.entries(PLANTS).filter(([n]) => !only.length || only.includes(n))) {
     const dir = mkdtempSync(join(tmpdir(), "cwcc-v-")); for (const f of ["verify.html", "verify-list.json", "index.html"]) cpSync(join(ROOT, f), join(dir, f));
     const src = readFileSync(join(dir, "verify.html"), "utf8"); const out = p.fn(src);
     if (out === src) { console.log(`  MISSED  ${name.padEnd(15)} (the plant did not apply — it tests nothing)`); all = false; continue; }
@@ -231,7 +232,7 @@ if (process.argv.includes("--plant")) {
     console.log(`  ${caught ? "caught " : "MISSED "} ${name.padEnd(15)} (expected a "${p.catches}" failure)`);
     if (!caught) { all = false; console.log("      got: " + (fails.slice(0, 2).join(" | ") || "nothing")); }
   }
-  console.log(all ? `\nall ${Object.keys(PLANTS).length} plants caught.` : "\nA PLANT WAS MISSED.");
+  console.log(all ? `\nall ${only.length || Object.keys(PLANTS).length} plants caught.` : "\nA PLANT WAS MISSED.");
   process.exit(all ? 0 : 1);
 } else {
   const { fails, runs } = await run(ROOT, 8980);
