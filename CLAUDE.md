@@ -125,9 +125,9 @@ Design spec (owner-specified, do not change without asking):
   "For educational purposes only. Not affiliated with, endorsed by, or
   sponsored by CompTIA®."
 
-## The verify page (`verify.html`, `verify-list.json`): the hands-on proof pilot, 7 December 2026, not live
+## The verify page (`verify.html`, `verify-list.json`): the hands-on proof pilot, live 11 December 2026
 
-Built on the branch `save/proof-pilot`; it goes to `main` with the labs' pilot, after The E4 Mafia Network's last ticket (the owner, 7
+Built on the branch `save/proof-pilot`; live on `main` 11 December 2026 with the labs' pilot, after The E4 Mafia Network's last ticket (the owner, 7
 December 2026: "Yes, pilot on E4 with Instructor 1 alone"; plan: https://claude.ai/artifact/SpwGhuG7e4gNufyTvhJhRk). Not linked from
 `index.html`: a certificate prints the address, and its LinkedIn link opens it with the code filled in (`verify.html#code=...`).
 - An employer types a certificate's code and the name on it. The page fingerprints the two together (SHA-256 of
